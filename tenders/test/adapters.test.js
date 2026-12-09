@@ -29,15 +29,16 @@ test('лоты без id/названия пропускаются, а не ло
   assert.equal(r.lots.length, 1); assert.equal(r.skipped, 1);
 });
 
-test('официальные источники отключены и не делают запросов', async () => {
+test('без токена официальные источники отключены и не делают запросов', async () => {
   const a = createAdapters({ env: {}, now: () => NOW });
   for (const id of ['goszakup-api', 'zakup-sk']) {
     assert.equal(a.get(id).status().state, 'needs_connection');
     await assert.rejects(() => a.get(id).fetch(), e => e.code === 'NOT_CONNECTED');
   }
+  // С токеном госзакупки готовы к работе; запросы проверяются в goszakup.test.js на поддельном сервере.
   const withToken = createAdapters({ env: { GOSZAKUP_API_TOKEN: 'x' } });
-  assert.equal(withToken.get('goszakup-api').status().state, 'not_implemented');
-  await assert.rejects(() => withToken.get('goszakup-api').fetch(), e => e.code === 'NOT_CONNECTED');
+  assert.equal(withToken.get('goszakup-api').status().state, 'ready');
+  assert.equal(withToken.get('zakup-sk').status().state, 'needs_connection');
 });
 
 test('демо-лоты помечены как демо', async () => {

@@ -156,6 +156,13 @@ export function createTenderService({ store, adapters, now = () => Date.now(), m
     });
   }
 
+  async function checkSource(id) {
+    const ad = adapters.get(id);
+    if (!ad) throw Object.assign(new Error('Неизвестный источник'), { status: 404 });
+    if (typeof ad.check !== 'function') throw Object.assign(new Error('Для этого источника проверка подключения не предусмотрена'), { status: 400 });
+    return { source: id, checked_at: new Date(now()).toISOString(), ...(await ad.check()) };
+  }
+
   async function history(id) {
     if (!(await store.getLot(id))) throw Object.assign(new Error('Лот не найден'), { status: 404 });
     return store.history(id);
@@ -280,5 +287,5 @@ export function createTenderService({ store, adapters, now = () => Date.now(), m
     return buildTenderReport({lot,workspace,documentWorkspace:document,generatedAt:new Date(now()).toISOString()});
   }
 
-  return { teamNotesStatus:()=>({enabled:teamNotesEnabled,mode:teamNotesEnabled?'available':'view_only'}), board, setTeamNote, listReport, history, report, transferDocumentRequirements, documentWorkspace, sync, list, get, dashboard, sources, syncRuns, previewImport, getWorkspace, saveWorkspace, setWorkState, setFavorite, getScoringConfig, saveScoring, rescore };
+  return { teamNotesStatus:()=>({enabled:teamNotesEnabled,mode:teamNotesEnabled?'available':'view_only'}), board, setTeamNote, listReport, history, report, transferDocumentRequirements, documentWorkspace, sync, list, get, dashboard, sources, checkSource, syncRuns, previewImport, getWorkspace, saveWorkspace, setWorkState, setFavorite, getScoringConfig, saveScoring, rescore };
 }
