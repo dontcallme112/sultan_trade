@@ -19,6 +19,7 @@ import { pickPopular, DEFAULT_POPULAR_CONFIG } from './popular.js';
 import { buildIndex, matchLot } from './matcher.js';
 import { createIntantClient, syncIntant, compileCategories, parseCities } from './intant.js';
 import { loadRequisites, buildInvoice, formatIban } from './requisites.js';
+import { validateLead, leadMessage, LeadError } from './leads.js';
 import { createSupabaseStore } from './tenders/store.js';
 import { createTenderService } from './tenders/service.js';
 import { createAdapters } from './tenders/adapters/index.js';
@@ -766,6 +767,63 @@ function validateCustomer(body) {
   if (address_text.length < 10 || address_text.split(' ').length < 2) fields.address_text = 'Укажите полный адрес доставки: город, улица, дом';
   return { customer_name, phone, address_text, fields, ok: Object.keys(fields).length === 0 };
 }
+
+// ─── Заявки без регистрации: монтаж, быстрый заказ, обратный звонок → Telegram менеджеру ───
+// Заказ в базе не создаётся. Поле website — ловушка для ботов: люди его не видят и не заполняют.
+async function sendTelegramStrict(text) {
+  if (!TG_TOKEN || !TG_CHAT_ID) throw Object.assign(new Error('Заявки временно не принимаются. Позвоните нам, пожалуйста.'), { status: 503 });
+  await axios.post(`${process.env.TELEGRAM_API_BASE || 'https://api.telegram.org'}/bot${TG_TOKEN}/sendMessage`, { chat_id: TG_CHAT_ID, text, parse_mode: 'HTML' }, { timeout: 15000 });
+}
+app.post('/api/leads', rateLimit({ windowMs: 10 * 60000, max: 5, message: 'Слишком много заявок. Позвоните нам или попробуйте позже.' }), async (req, res) => {
+  try {
+    if (String(req.body?.website || '').trim()) return res.json({ ok: true });
+    const lead = validateLead(req.body || {});
+    let priced = null;
+    if (lead.items.length && supabaseAdmin) {
+      try {
+        const arts = lead.items.map(i => String(privacy.decodeArticle(i.article)));
+        const { data } = await supabaseAdmin.from('products').select('article,name,price,price1,price_usd,unit').in('article', arts);
+        const byArt = new Map((data || []).map(p => [String(p.article), p]));
+        priced = lead.items.map((i, k) => { const p = byArt.get(arts[k]); const d = p ? dealerPrice(p) : 0; return { name: p?.name || i.name || i.article, quantity: i.quantity, unit: p?.unit || 'шт.', price: p && d > 1 ? applyMarkup(d) : null }; });
+      } catch { priced = null; }
+    }
+    const page = String(req.get('referer') || '').slice(0, 300);
+    await sendTelegramStrict(leadMessage(lead, { priced, page }));
+    res.json({ ok: true });
+  } catch (e) {
+    if (e instanceof LeadError) return res.status(400).json({ error: e.message, fields: e.fields });
+    if (e.status === 503) return res.status(503).json({ error: e.message });
+    console.error('❌ Заявка:', e.message);
+    res.status(502).json({ error: 'Не удалось отправить заявку. Позвоните нам, пожалуйста.' });
+  }
+});
+
+// Продавец для подвала сайта: только название и БИН/ИИН (счёт и адрес — в счёте на оплату)
+app.get('/api/company', (req, res) => {
+  if (!REQ.ok) return res.status(404).json({ error: 'Реквизиты не настроены' });
+  res.set('Cache-Control', 'public, max-age=3600').json({ name: REQ.company.name, bin: REQ.company.bin });
+});
+
+// Карта сайта для поисковиков: основные страницы и все товары, которые показываются в каталоге
+const SITE_URL = (process.env.PUBLIC_SITE_URL || 'https://stockeratrade.com').replace(/\/+$/, '');
+const SITEMAP_STATIC = ['/', '/catalog', '/products', '/new', '/services', '/delivery', '/payment', '/returns', '/faq', '/privacy', '/terms'];
+let sitemapCache = { at: 0, xml: '' };
+app.get('/sitemap.xml', rateLimit({ windowMs: 60000, max: 30 }), async (req, res) => {
+  try {
+    if (!sitemapCache.xml || Date.now() - sitemapCache.at > 6 * 3600 * 1000) {
+      // не дольше 15 секунд: если товары не загрузились, отдаём хотя бы основные страницы и пробуем снова через 5 минут
+      const all = await Promise.race([loadAllProductsForSearch().catch(() => []), new Promise(r => setTimeout(() => r(null), 15000))]);
+      const products = (all || []).map(normalizePrice).filter(isListable).slice(0, 45000);
+      const xmlEsc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const urls = [
+        ...SITEMAP_STATIC.map(p => `<url><loc>${xmlEsc(SITE_URL + p)}</loc></url>`),
+        ...products.map(p => `<url><loc>${xmlEsc(`${SITE_URL}/product/${encodeURIComponent(privacy.encodeArticle(String(p.article)))}`)}</loc></url>`),
+      ];
+      sitemapCache = { at: products.length ? Date.now() : Date.now() - 6 * 3600 * 1000 + 5 * 60000, xml: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n` };
+    }
+    res.set('Content-Type', 'application/xml; charset=utf-8').set('Cache-Control', 'public, max-age=3600').send(sitemapCache.xml);
+  } catch (e) { console.error('❌ sitemap:', e.message); res.status(500).type('text/plain').send('sitemap error'); }
+});
 
 // Заказ возможен только из аккаунта (requireAuth) и только с именем, телефоном и адресом
 app.post('/api/orders', rateLimit({windowMs:60000,max:60}), requireAuth, async (req,res) => {
