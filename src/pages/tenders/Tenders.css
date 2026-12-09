@@ -1,16 +1,263 @@
-.tenders-page{max-width:1250px;margin:0 auto;padding:48px 24px;color:var(--text-primary,#eee)}.tender-heading,.tender-card-top{display:flex;justify-content:space-between;align-items:center;gap:16px}.tender-heading small{letter-spacing:.14em;color:#c5a76c}.tender-heading h1{font-size:40px;margin:12px 0}.tenders-page button,.tenders-page input,.tenders-page select{font:inherit;color:inherit;border:1px solid #666;border-radius:8px;padding:10px;background:var(--bg-secondary,#1a1a22)}.tenders-page button{cursor:pointer}.tenders-page button:disabled{opacity:.5;cursor:default}.tenders-page a{color:#d9bc82}.tenders-page label{display:flex;flex-direction:column;gap:6px;font-size:14px}.tender-banner{background:#3c331b;border:1px solid #a48b42;border-radius:10px;padding:16px}.tender-error{background:#552323;padding:16px;border-radius:10px;margin:16px 0}.tender-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:24px 0}.tender-stats>div,.tender-grid article,.tender-detail,.tender-sources{background:var(--bg-secondary,#17171d);border:1px solid #444;border-radius:12px;padding:20px}.tender-stats strong{display:block;font-size:30px}.tender-stats span{font-size:13px}.tender-filters{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}.tender-filters input,.tender-filters select{width:100%;min-width:0;box-sizing:border-box}.tender-filters .tender-check{flex-direction:row;align-items:center}.tender-check input{width:auto}.tender-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}.tender-grid h2{font-size:21px;line-height:1.4;margin:16px 0}.tender-grid p,.tender-detail p{margin:14px 0;line-height:1.6}.tender-sources{margin:18px 0;overflow-wrap:anywhere}.tender-sources summary{cursor:pointer}.tender-sources p{margin:12px 0}.tender-pagination{display:flex;justify-content:center;align-items:center;gap:18px;margin:24px}.tender-detail dl{display:grid;grid-template-columns:1fr 2fr;gap:12px;margin:24px 0}.tender-detail pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.tender-detail label{margin:16px 0}.tender-detail dd{margin:0}.tenders-page :focus-visible{outline:2px solid #d9bc82;outline-offset:3px}@media(max-width:760px){.tender-stats{grid-template-columns:repeat(2,1fr)}.tender-filters,.tender-grid{grid-template-columns:1fr}.tenders-page{padding:24px 16px}.tender-heading h1{font-size:32px}.tender-detail dl{grid-template-columns:1fr}.tender-heading{align-items:flex-start}}
-/* Match the existing light theme and leave room for the fixed shop header. */
-.tenders-page{padding-top:120px}.tender-heading small,.tenders-page a{color:var(--gold,#315a72)}.tender-banner{background:var(--accent-light,#e3f2f0);border-color:var(--border-gold,#4fa7a0);color:var(--text-primary,#1f2933)}.tender-error{background:#fbe9e9;color:#802c2c}.tender-heading>div{min-width:0}.tender-heading small{overflow-wrap:anywhere}.tender-stats>div,.tender-grid article{border-color:var(--border,#dde4e8)}@media(max-width:760px){.tenders-page{padding-top:100px}}
-.tender-source-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}.tender-source-grid article,.tender-offer{padding:16px;border:1px solid var(--border,#dde4e8);border-radius:10px;min-width:0}.tender-source-grid small{display:block}.tender-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}.tender-workbench input,.tender-workbench select,.tender-workbench textarea,.tender-sources textarea{box-sizing:border-box;min-width:0;width:100%;font:inherit;color:inherit;background:var(--bg-secondary,#fff);border:1px solid var(--border-medium,#ccd6dc);border-radius:8px;padding:10px}.tender-sources .tender-check{display:flex;flex-direction:row;align-items:center;gap:8px}.tender-workbench input[type=checkbox]{width:auto}.tender-table-wrap{overflow-x:auto;margin:18px 0}.tender-table-wrap table{border-collapse:collapse;width:100%;min-width:640px}.tender-table-wrap td,.tender-table-wrap th{text-align:left;border-bottom:1px solid var(--border,#dde4e8);padding:10px;vertical-align:top}.tender-table-wrap td input:not([type=checkbox]),.tender-table-wrap textarea{min-width:100px;max-width:280px}.tender-actions{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}.tender-import-preview ul{padding-left:24px}.tender-offer{margin:16px 0}.tender-results{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}.tender-results>div{border:1px solid var(--border,#dde4e8);border-radius:8px;padding:12px}.tender-results dd{font-size:20px;font-weight:600;margin-top:8px}.tender-sources pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto}.tender-sources ul{padding-left:22px;line-height:1.7}.tender-workbench legend{padding:0 8px}@media(max-width:760px){.tender-source-grid,.tender-form-grid,.tender-results{grid-template-columns:1fr!important}.tender-sources{padding:16px}.tender-table-wrap{max-width:100%}}
-.tender-catalog-result{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-bottom:1px solid var(--border,#dde4e8);padding:12px 0}.tender-catalog-result span{flex:1;min-width:180px}
-fieldset.tender-workbench{border:0;padding:0;margin:0;min-width:0}
+/* Раздел «Тендеры»: рабочий инструмент, не витрина. Главное на экране — сколько дней осталось до конца подачи. */
+.tz {
+  --tz-page: #F6F8FA;
+  --tz-sheet: #FFFFFF;
+  --tz-ink: #1F2933;
+  --tz-muted: #5B6873;
+  --tz-line: #DDE4E8;
+  --tz-steel: #315A72;
+  --tz-steel-dark: #26485C;
+  --tz-steel-pale: #EAF1F5;
+  --tz-soon: #9A5B0B;
+  --tz-soon-bg: #FFF3DF;
+  --tz-ok: #2F7A52;
+  --tz-bad: #A8443B;
+  --tz-fav: #C98A12;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 120px 24px 64px;
+  color: var(--tz-ink);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.tz *, .tz *::before, .tz *::after { box-sizing: border-box; }
+.tz :focus-visible { outline: 2px solid var(--tz-steel); outline-offset: 2px; }
+.tz-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-#tender-report { scroll-margin-top: 120px; }
+/* Шапка списка */
+.tz-head h1 { font-size: 32px; line-height: 1.15; font-weight: 650; letter-spacing: -0.02em; margin: 0 0 6px; }
+.tz-head p { margin: 0; color: var(--tz-muted); max-width: 62ch; }
 
-.tender-history details{border-top:1px solid #d9dfe3;padding:12px 0}.tender-history summary{cursor:pointer}.tender-history dd{white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto}.tender-history dt{font-weight:600}
+/* Поиск и настройки */
+.tz-toolbar { display: flex; gap: 12px; align-items: flex-end; margin: 28px 0 14px; flex-wrap: wrap; }
+.tz-search { flex: 1 1 360px; position: relative; display: block; }
+.tz-search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); fill: none; stroke: var(--tz-muted); stroke-width: 2; stroke-linecap: round; }
+.tz-search input {
+  width: 100%; height: 48px; padding: 0 14px 0 42px; font: inherit; color: inherit;
+  background: var(--tz-sheet); border: 1px solid var(--tz-line); border-radius: 10px;
+}
+.tz-search input::placeholder { color: #8A96A0; }
+.tz-search input:focus { border-color: var(--tz-steel); outline: none; box-shadow: 0 0 0 3px var(--tz-steel-pale); }
+.tz-select { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--tz-muted); }
+.tz-select select {
+  height: 48px; min-width: 168px; padding: 0 36px 0 14px; font: inherit; font-size: 15px; color: var(--tz-ink);
+  background: var(--tz-sheet) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235B6873' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 14px center;
+  border: 1px solid var(--tz-line); border-radius: 10px; appearance: none; cursor: pointer;
+}
+.tz-select--inline { flex-direction: row; align-items: center; gap: 8px; font-size: 14px; }
+.tz-select--inline select { height: 40px; min-width: 0; font-size: 14px; }
 
-.tender-portfolio .tender-stats strong{overflow-wrap:anywhere}
+/* Направления */
+.tz-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.tz-chip {
+  height: 36px; padding: 0 14px; font: inherit; font-size: 14px; color: var(--tz-ink);
+  background: var(--tz-sheet); border: 1px solid var(--tz-line); border-radius: 18px; cursor: pointer;
+}
+.tz-chip:hover { border-color: #B9C5CD; }
+.tz-chip[aria-pressed="true"] { background: var(--tz-steel); border-color: var(--tz-steel); color: #fff; }
+.tz-chip--fav { margin-left: auto; }
+.tz-chip--fav[aria-pressed="true"] { background: var(--tz-fav); border-color: var(--tz-fav); }
 
-.tender-workspace-nav{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}.tender-workspace-nav a{display:block;padding:13px 18px;border-radius:10px;background:var(--bg-secondary,#fff);border:1px solid var(--border,#d5e0e5);font-weight:600;text-decoration:none;color:var(--gold,#315a72)}.tender-workspace-nav a:hover{background:var(--accent-light,#e3f2f0)}.tender-workspace-note{color:var(--text-secondary,#637480);margin:12px 0}.tender-whatsapp{border-color:#4f9f7a}.tender-whatsapp-badge{display:inline-block;padding:5px 10px;border-radius:8px;background:#e7f5ed;color:#235a3c;margin-left:10px;font-size:13px}.tender-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}.tender-feature-grid>div{padding:14px;border:1px solid var(--border,#d5e0e5);border-radius:10px}.tender-feature-grid span{display:block;margin-top:8px;font-size:13px;color:var(--text-secondary,#637480)}#financial-summary,#whatsapp-preparation,#tender-sources,#tender-list-report{scroll-margin-top:120px}@media(max-width:760px){.tender-workspace-nav a{flex:1 1 40%;min-width:0;font-size:14px;padding:12px}.tender-feature-grid{grid-template-columns:1fr}}
+.tz-count { margin: 22px 0 10px; color: var(--tz-muted); font-size: 14px; }
+.tz-link { background: none; border: 0; padding: 0; font: inherit; color: var(--tz-steel); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 
-.tender-board-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0}.tender-board-column{min-width:0;padding:12px;background:var(--bg-primary,#f5f7f8);border:1px solid var(--border,#d5e0e5);border-radius:10px}.tender-board-column h3{font-size:16px;margin:0 0 14px}.tender-board-column h3 span{font-weight:400;margin-left:8px}.tender-board-card{padding:12px;margin:10px 0;border:1px solid var(--border,#d5e0e5);border-radius:8px;background:var(--bg-secondary,#fff);overflow-wrap:anywhere}.tender-board-card a{font-weight:600}.tender-board-card p{font-size:13px}.tender-board-card select{width:100%;min-width:0}.tender-board-note,.tender-team-note pre{white-space:pre-wrap;overflow-wrap:anywhere}.tender-board-empty{color:var(--text-secondary,#637480)}#tender-work-board{scroll-margin-top:120px}@media(max-width:1000px){.tender-board-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.tender-board-grid{grid-template-columns:1fr}}
+/* Список лотов: один лист, строки через разделитель */
+.tz-list { list-style: none; margin: 0; padding: 0; background: var(--tz-sheet); border: 1px solid var(--tz-line); border-radius: 12px; overflow: hidden; }
+.tz-row {
+  display: grid; grid-template-columns: 116px minmax(0, 1fr) auto 44px; gap: 0 20px; align-items: stretch;
+  padding: 0 16px 0 0; border-top: 1px solid var(--tz-line); position: relative;
+}
+.tz-row > .tz-main, .tz-row > .tz-sum { padding-block: 18px; }
+.tz-row > .tz-star { margin-top: 10px; }
+.tz-row:first-child { border-top: 0; }
+.tz-row:hover { background: #FAFBFC; }
+
+.tz-due { display: grid; justify-items: center; align-content: start; padding: 20px 8px 18px; border-right: 1px solid var(--tz-line); }
+.tz-due-n { font-size: 34px; line-height: 1; font-weight: 650; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.tz-due-u { font-size: 13px; color: var(--tz-muted); margin-top: 2px; }
+.tz-due-d { font-size: 12px; color: var(--tz-muted); margin-top: 8px; text-align: center; line-height: 1.3; }
+.tz-row--soon .tz-due { background: var(--tz-soon-bg); border-right-color: #F1D9AE; }
+.tz-row--soon .tz-due-n, .tz-row--soon .tz-due-u { color: var(--tz-soon); }
+.tz-row--closed .tz-due-n, .tz-row--unknown .tz-due-n { color: #9AA6AF; }
+
+.tz-main h2 { margin: 0; font-size: 17px; line-height: 1.4; font-weight: 550; }
+.tz-main h2 a { color: var(--tz-ink); text-decoration: none; }
+.tz-main h2 a::after { content: ''; position: absolute; inset: 0; } /* вся строка кликабельна */
+.tz-main h2 a:hover { color: var(--tz-steel); }
+.tz-main p { margin: 6px 0 0; font-size: 14px; color: var(--tz-muted); overflow-wrap: anywhere; }
+.tz-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.tz-tag { font-size: 12px; padding: 1px 8px; border-radius: 6px; background: var(--tz-steel-pale); color: var(--tz-steel-dark); }
+.tz-tag--new { background: #E6F4EC; color: var(--tz-ok); }
+
+.tz-sum { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+
+.tz-star { position: relative; z-index: 1; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; cursor: pointer; }
+.tz-star svg { fill: none; stroke: #9AA6AF; stroke-width: 1.6; stroke-linejoin: round; }
+.tz-star:hover svg { stroke: var(--tz-fav); }
+.tz-star.is-on svg { fill: var(--tz-fav); stroke: var(--tz-fav); }
+
+.tz-more { display: flex; justify-content: center; margin-top: 18px; }
+.tz-empty { padding: 40px 24px; text-align: center; background: var(--tz-sheet); border: 1px dashed var(--tz-line); border-radius: 12px; color: var(--tz-muted); }
+.tz-empty p { margin: 0 0 14px; }
+
+/* Кнопки */
+.tz-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 16px;
+  font: inherit; font-size: 15px; font-weight: 500; color: var(--tz-ink); text-decoration: none;
+  background: var(--tz-sheet); border: 1px solid #C9D3DA; border-radius: 8px; cursor: pointer;
+}
+.tz-btn:hover { border-color: var(--tz-steel); }
+.tz-btn:disabled { opacity: .55; cursor: default; }
+.tz-btn--primary { background: var(--tz-steel); border-color: var(--tz-steel); color: #fff; }
+.tz-btn--primary:hover { background: var(--tz-steel-dark); border-color: var(--tz-steel-dark); color: #fff; }
+.tz-btn.is-on { border-color: var(--tz-fav); color: #8A5E08; background: #FFF8E8; }
+
+.tz-alert { margin: 16px 0; padding: 12px 16px; border-radius: 10px; background: #FBEDEB; color: #7D2F28; }
+.tz-alert button { margin-left: 8px; font: inherit; color: inherit; background: none; border: 0; text-decoration: underline; cursor: pointer; }
+
+/* Карточка лота */
+.tz-back { display: inline-flex; align-items: center; gap: 6px; color: var(--tz-steel); text-decoration: none; font-size: 15px; }
+.tz-back::before { content: ''; width: 8px; height: 8px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
+.tz-back:hover { text-decoration: underline; }
+.tz-lot { margin: 14px 0 22px; padding: 24px 28px; background: var(--tz-sheet); border: 1px solid var(--tz-line); border-radius: 12px; border-left: 6px solid var(--tz-steel); }
+.tz-lot--soon { border-left-color: #D89A2B; }
+.tz-lot h1 { margin: 0 0 18px; font-size: 24px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; max-width: 60ch; }
+.tz-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 28px; margin: 0; }
+.tz-fact--wide { grid-column: span 2; }
+.tz-facts dt { font-size: 13px; color: var(--tz-muted); }
+.tz-facts dd { margin: 2px 0 0; font-weight: 500; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.tz-lot--soon .tz-facts div:nth-child(2) dd { color: var(--tz-soon); }
+@media (max-width: 900px) { .tz-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tz-desc { margin: 18px 0 0; color: var(--tz-muted); max-width: 75ch; white-space: pre-line; }
+.tz-lot-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 22px; }
+.tz-lot-actions .tz-select--inline { margin-left: auto; }
+
+/* Итог проверки и шаги */
+.tz-verdict { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin: 0 0 14px; padding: 12px 16px; border-radius: 10px; background: var(--tz-steel-pale); }
+.tz-verdict span { color: var(--tz-muted); font-size: 15px; }
+.tz-verdict--go { background: #E6F4EC; }
+.tz-verdict--go strong { color: var(--tz-ok); }
+.tz-verdict--no { background: #FBEDEB; }
+.tz-verdict--no strong { color: var(--tz-bad); }
+.tz-verdict--wait { background: var(--tz-soon-bg); }
+.tz-verdict--wait strong { color: var(--tz-soon); }
+
+.tz-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--tz-line); overflow-x: auto; scrollbar-width: none; }
+.tz-tab {
+  display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px; margin-bottom: -1px; white-space: nowrap;
+  font: inherit; font-size: 15px; font-weight: 500; color: var(--tz-muted); background: none;
+  border: 0; border-bottom: 3px solid transparent; cursor: pointer;
+}
+.tz-tab:hover { color: var(--tz-ink); }
+.tz-tab[aria-selected="true"] { color: var(--tz-ink); border-bottom-color: var(--tz-steel); }
+.tz-tab-dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #AEB9C1; }
+.tz-tab--done .tz-tab-dot { background: var(--tz-ok); border-color: var(--tz-ok); }
+.tz-tab--progress .tz-tab-dot { background: #D89A2B; border-color: #D89A2B; }
+.tz-tab--problem .tz-tab-dot { background: var(--tz-bad); border-color: var(--tz-bad); }
+.tz-hint { margin: 14px 0; color: var(--tz-muted); font-size: 15px; max-width: 75ch; }
+
+.tz-stepnav { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; }
+.tz-stepnav .tz-btn--primary { margin-left: auto; }
+
+/* Содержимое шагов: единый вид для всех форм внутри */
+.tz-panel { padding: 24px 28px; background: var(--tz-sheet); border: 1px solid var(--tz-line); border-radius: 12px; overflow-wrap: anywhere; }
+.tz-panel[hidden] { display: none; }
+.tz-panel > :first-child, .tz-panel fieldset > :first-child { margin-top: 0; }
+.tz-panel fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.tz-panel legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
+.tz-panel h2, .tz-panel h3 { font-size: 18px; font-weight: 600; margin: 24px 0 10px; line-height: 1.35; }
+.tz-panel h4 { font-size: 16px; margin: 18px 0 8px; }
+.tz-panel p { margin: 10px 0; max-width: 80ch; }
+.tz-panel ul, .tz-panel ol { padding-left: 22px; }
+.tz-panel li { margin: 4px 0; }
+.tz-panel a { color: var(--tz-steel); }
+.tz-panel label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--tz-muted); }
+.tz-panel input:not([type=checkbox]):not([type=radio]):not([type=file]), .tz-panel select, .tz-panel textarea {
+  width: 100%; min-width: 0; min-height: 40px; padding: 8px 12px; font: inherit; font-size: 15px; color: var(--tz-ink);
+  background: var(--tz-sheet); border: 1px solid #C9D3DA; border-radius: 8px;
+}
+.tz-panel textarea { min-height: 120px; line-height: 1.5; }
+.tz-panel input:focus, .tz-panel select:focus, .tz-panel textarea:focus { outline: none; border-color: var(--tz-steel); box-shadow: 0 0 0 3px var(--tz-steel-pale); }
+.tz-panel input[type=checkbox], .tz-panel input[type=radio] { width: 18px; height: 18px; accent-color: var(--tz-steel); }
+.tz-panel input[type=file] { font: inherit; font-size: 15px; }
+.tz-panel button {
+  min-height: 40px; padding: 0 16px; font: inherit; font-size: 15px; font-weight: 500; color: var(--tz-ink);
+  background: var(--tz-sheet); border: 1px solid #C9D3DA; border-radius: 8px; cursor: pointer;
+}
+.tz-panel button:hover { border-color: var(--tz-steel); }
+.tz-panel button:disabled { opacity: .55; cursor: default; }
+.tz-panel pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; max-height: 420px; overflow: auto; background: var(--tz-page); padding: 12px; border-radius: 8px; }
+.tz-panel details { margin: 14px 0; border: 1px solid var(--tz-line); border-radius: 10px; padding: 0 16px; }
+.tz-panel details[open] { padding-bottom: 14px; }
+.tz-panel summary { cursor: pointer; padding: 12px 0; font-weight: 500; color: var(--tz-ink); }
+.tz-panel details details { border-style: dashed; }
+
+.tz-panel .tender-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 16px 0; }
+.tz-panel .tender-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0; }
+.tz-panel .tender-check, .tz-panel .tender-inline { flex-direction: row; align-items: center; gap: 8px; color: var(--tz-ink); }
+.tz-panel .tender-inline input { width: 120px; }
+.tz-panel .tender-muted { color: var(--tz-muted); font-size: 14px; }
+.tz-panel .tender-error { margin: 12px 0; padding: 10px 14px; border-radius: 8px; background: #FBEDEB; color: #7D2F28; }
+.tz-panel .tender-banner { margin: 12px 0; padding: 10px 14px; border-radius: 8px; background: var(--tz-steel-pale); color: var(--tz-ink); }
+.tz-panel .tender-sources { margin: 14px 0; }
+.tz-panel .tender-offer { margin: 14px 0; padding: 16px; border: 1px solid var(--tz-line); border-radius: 10px; }
+.tz-panel .tender-catalog-result { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--tz-line); }
+.tz-panel .tender-catalog-result span { flex: 1; min-width: 180px; }
+.tz-panel .tender-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+.tz-panel .tender-results > div { padding: 12px 14px; border: 1px solid var(--tz-line); border-radius: 8px; }
+.tz-panel .tender-results dt { font-size: 13px; color: var(--tz-muted); }
+.tz-panel .tender-results dd { margin: 4px 0 0; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tz-panel .tender-table-wrap { overflow-x: auto; margin: 16px 0; }
+.tz-panel table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14px; }
+.tz-panel th { text-align: left; font-weight: 600; color: var(--tz-muted); font-size: 13px; padding: 8px 10px; border-bottom: 1px solid var(--tz-line); }
+.tz-panel td { text-align: left; padding: 10px; border-bottom: 1px solid var(--tz-line); vertical-align: top; }
+.tz-panel td input:not([type=checkbox]), .tz-panel td textarea, .tz-panel td select { min-width: 100px; max-width: 280px; }
+
+/* Риски (юрист) */
+.tz-panel .tender-verdict { padding: 12px 16px; border-radius: 10px; background: var(--tz-steel-pale); }
+.tz-panel .tender-verdict.go, .tz-panel .tender-verdict.ok { background: #E6F4EC; }
+.tz-panel .tender-verdict.no, .tz-panel .tender-verdict.stop { background: #FBEDEB; }
+.tz-panel .tender-verdict.wait, .tz-panel .tender-verdict.check { background: var(--tz-soon-bg); }
+.tz-panel .tender-risks { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.tz-panel .tender-risk { margin: 0; padding: 14px 16px; border: 1px solid var(--tz-line); border-left: 4px solid #9AA6AF; border-radius: 10px; }
+.tz-panel .tender-risk.high { border-left-color: var(--tz-bad); }
+.tz-panel .tender-risk.medium { border-left-color: #D89A2B; }
+.tz-panel .tender-risk.decided { opacity: .6; }
+.tz-panel .tender-risk p { margin: 6px 0; }
+.tz-panel .tender-risk-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.tz-panel .tender-risk-level { font-size: 13px; font-weight: 600; }
+.tz-panel .tender-risk.high .tender-risk-level { color: var(--tz-bad); }
+.tz-panel .tender-risk.medium .tender-risk-level { color: var(--tz-soon); }
+.tz-panel .tender-risk-decision { font-size: 13px; background: #E6F4EC; color: var(--tz-ok); border-radius: 6px; padding: 1px 8px; }
+.tz-panel .tender-risk blockquote { margin: 8px 0; padding: 8px 12px; background: var(--tz-page); border-radius: 8px; font-size: 14px; }
+
+/* Письмо поставщику */
+.tz-panel .tender-letter { margin: 12px 0; }
+.tz-panel .tender-letter [role=tab].active, .tz-panel .tender-letter button.active { background: var(--tz-steel); border-color: var(--tz-steel); color: #fff; }
+
+@media (max-width: 760px) {
+  .tz { padding: 96px 16px 48px; }
+  .tz-head h1 { font-size: 26px; }
+  .tz-toolbar { gap: 10px; }
+  .tz-select { flex: 1 1 140px; }
+  .tz-select select { width: 100%; min-width: 0; }
+  .tz-chip--fav { margin-left: 0; }
+  .tz-row { grid-template-columns: 84px minmax(0, 1fr) 40px; gap: 0 12px; padding: 0 8px 0 0; }
+  .tz-row > .tz-main { padding: 14px 0 4px; }
+  .tz-row > .tz-sum { padding: 0 0 14px; }
+  .tz-due { padding: 16px 6px 14px; }
+  .tz-due-n { font-size: 28px; }
+  .tz-due { grid-row: span 2; }
+  .tz-due-d { display: none; }
+  .tz-sum { grid-column: 2; grid-row: 2; text-align: left; font-size: 16px; }
+  .tz-star { grid-column: 3; grid-row: 1; }
+  .tz-lot { padding: 18px; border-left-width: 4px; }
+  .tz-lot h1 { font-size: 20px; }
+  .tz-facts { grid-template-columns: 1fr; }
+  .tz-fact--wide { grid-column: auto; }
+  .tz-lot-actions .tz-select--inline { margin-left: 0; }
+  .tz-panel { padding: 16px; }
+  .tz-panel .tender-form-grid, .tz-panel .tender-results { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .tz * { transition: none !important; } }
