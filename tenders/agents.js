@@ -158,10 +158,10 @@ export function tenderPipeline({ report, readiness, legal, quotes = [] }) {
       summary: !doc ? 'ТЗ не загружено' : `Проверено ${reviewed} из ${reqs.length} требований${failed ? ', есть несоответствия' : ''}` },
     { key: 'match', title: 'Подбор товара', state: check('suppliers') === 'documented' ? 'done' : report.suppliers.length ? 'progress' : 'todo',
       summary: report.suppliers.length ? `Сравнено предложений: ${report.suppliers.length}` : 'Товар ещё не подобран' },
-    { key: 'supplier', title: 'Поставщик', state: quotes.some(q => q.status === 'chosen') ? 'done' : replied.length ? 'progress' : quotes.length ? 'progress' : 'todo',
-      summary: quotes.length ? `Запросов: ${quotes.length}, ответили: ${replied.length}` : 'Запрос КП не отправлен' },
     { key: 'finance', title: 'Финансы', state: check('finance') === 'documented' ? 'done' : check('finance') === 'problem' ? 'problem' : report.finance ? 'progress' : 'todo',
       summary: Number.isFinite(profit) ? `Чистая прибыль: ${Math.round(profit).toLocaleString('ru-RU')} ₸` : 'Расчёт не сохранён' },
+    { key: 'supplier', title: 'Поставщик', state: quotes.some(q => q.status === 'chosen') ? 'done' : replied.length ? 'progress' : quotes.length ? 'progress' : 'todo',
+      summary: quotes.length ? `Запросов: ${quotes.length}, ответили: ${replied.length}` : 'Запрос КП не отправлен' },
     { key: 'legal', title: 'Юрист', state: legal.verdict === 'stop' ? 'problem' : legal.verdict === 'ok' ? 'done' : legal.verdict === 'check' ? 'progress' : 'todo',
       summary: legal.verdict === 'no_document' ? 'Нужно ТЗ или проект договора' : legal.counts.open ? `Открытых рисков: ${legal.counts.open}` : 'Серьёзных рисков не найдено' },
   ];

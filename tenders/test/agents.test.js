@@ -70,7 +70,7 @@ test('API: юрист, журнал поставщиков и сводка из 
     await s.call('POST', '/api/tenders/sync/demo', { token: boss });
     const lot = (await s.call('GET', '/api/tenders?limit=50', { token: boss })).json.items.find(i => i.is_open);
     const p0 = (await s.call('GET', `/api/tenders/${lot.id}/pipeline`, { token: boss })).json;
-    assert.deepEqual(p0.steps.map(x => x.key), ['lot', 'spec', 'match', 'supplier', 'finance', 'legal']);
+    assert.deepEqual(p0.steps.map(x => x.key), ['lot', 'spec', 'match', 'finance', 'supplier', 'legal']);
     assert.equal(p0.verdict.code, 'wait');
     assert.equal((await s.call('GET', `/api/tenders/${lot.id}/legal`, { token: boss })).json.verdict, 'no_document');
 
