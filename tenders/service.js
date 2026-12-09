@@ -1,4 +1,6 @@
 import {buildTenderReport} from './report.js';
+import {legalRisks,validateLegalDecisions,validateSupplierQuotes,tenderPipeline} from './agents.js';
+import {tenderReadiness} from './readiness.js';
 import {createDocumentWorkspace} from './document-workspace.js';
 import {compareSuppliers,calculateExtendedRating} from './suppliers.js';
 import { calculateFinance, validateOffers } from './finance.js';
@@ -243,10 +245,22 @@ export function createTenderService({ store, adapters, now = () => Date.now(), m
     const finance='finance' in input ? (input.finance ? {inputs:input.finance,results:calculateFinance(input.finance)} : null) : previous.finance;
     const supplierAnalysis='supplierAnalysis' in input ? {inputs:input.supplierAnalysis,results:compareSuppliers(input.supplierAnalysis,{now:now()})} : previous.supplierAnalysis;
     const extendedRating='extendedRating' in input ? {inputs:input.extendedRating,results:calculateExtendedRating(input.extendedRating)} : previous.extendedRating;
-    const value={...previous,offers,finance,...(supplierAnalysis?{supplierAnalysis}:{}),...(extendedRating?{extendedRating}:{}),savedAt:new Date(now()).toISOString(),savedBy:user,
+    const supplierQuotes='supplierQuotes' in input ? validateSupplierQuotes(input.supplierQuotes) : previous.supplierQuotes;
+    const legalDecisions='legalDecisions' in input ? validateLegalDecisions(input.legalDecisions) : previous.legalDecisions;
+    const value={...previous,offers,finance,...(supplierAnalysis?{supplierAnalysis}:{}),...(extendedRating?{extendedRating}:{}),...(supplierQuotes?{supplierQuotes}:{}),...(legalDecisions?{legalDecisions}:{}),savedAt:new Date(now()).toISOString(),savedBy:user,
       audit:[...(previous.audit || []).slice(-19),{at:new Date(now()).toISOString(),actor:user,action:'save_workspace'}]};
     if(JSON.stringify(value).length>100000)throw Object.assign(new Error('Рабочие данные слишком велики'),{status:400});
     await store.setSetting('workspace:'+user+':'+id,value);return value;
+  }
+
+  // Агент-юрист и сводка конвейера (правила, без ИИ)
+  async function legal(user,id){
+    const [lot,workspace,doc]=await Promise.all([get(user,id),getWorkspace(user,id),documentWorkspace.get(user,id)]);
+    return legalRisks({lot,document:doc.document,decisions:workspace.legalDecisions||{},now:now()});
+  }
+  async function pipeline(user,id){
+    const [rep,workspace,legalResult]=await Promise.all([report(user,id),getWorkspace(user,id),legal(user,id)]);
+    return tenderPipeline({report:rep,readiness:tenderReadiness(rep),legal:legalResult,quotes:workspace.supplierQuotes||[]});
   }
 
   async function transferDocumentRequirements(user,id,{sha256,revision,rows}) {
@@ -287,5 +301,5 @@ export function createTenderService({ store, adapters, now = () => Date.now(), m
     return buildTenderReport({lot,workspace,documentWorkspace:document,generatedAt:new Date(now()).toISOString()});
   }
 
-  return { teamNotesStatus:()=>({enabled:teamNotesEnabled,mode:teamNotesEnabled?'available':'view_only'}), board, setTeamNote, listReport, history, report, transferDocumentRequirements, documentWorkspace, sync, list, get, dashboard, sources, checkSource, syncRuns, previewImport, getWorkspace, saveWorkspace, setWorkState, setFavorite, getScoringConfig, saveScoring, rescore };
+  return { teamNotesStatus:()=>({enabled:teamNotesEnabled,mode:teamNotesEnabled?'available':'view_only'}), board, setTeamNote, listReport, history, report, transferDocumentRequirements, documentWorkspace, sync, list, get, dashboard, sources, checkSource, legal, pipeline, syncRuns, previewImport, getWorkspace, saveWorkspace, setWorkState, setFavorite, getScoringConfig, saveScoring, rescore };
 }

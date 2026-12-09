@@ -6,6 +6,7 @@ import {createOneCOData,parseODataMetadata} from './onec/odata.js';
 import {oneCStatus,oneCPackage} from './onec/exchange.js';
 import {readFile} from 'node:fs/promises';
 import {tenderReadiness} from './readiness.js';
+import {supplierInquiry} from './agents.js';
 import {reportWorkbook,reportsWorkbook} from './report.js';
 import {createDocumentAI} from './ai.js';
 import {compareSuppliers,calculateExtendedRating,supplierSources} from './suppliers.js';
@@ -164,6 +165,9 @@ export function createTendersRouter({ whatsapp=null, onec=createOneCOData(), sch
     res.json(await service.documentWorkspace.save(uid(req),req.params.id,document,{expectedSha:req.body.sha256,expectedRevision:req.body.revision}));
   }));
   r.post('/api/tenders/:id/documents/requirements', gate, wrap(async (req,res)=>res.json(await service.transferDocumentRequirements(uid(req),req.params.id,req.body||{}))));
+  r.get('/api/tenders/:id/legal', gate, wrap(async (req,res)=>res.json(await service.legal(uid(req),req.params.id))));
+  r.get('/api/tenders/:id/pipeline', gate, wrap(async (req,res)=>res.json(await service.pipeline(uid(req),req.params.id))));
+  r.post('/api/tenders/supplier-inquiry', gate, express.json({limit:'50kb'}), wrap(async (req,res)=>res.json(supplierInquiry(req.body||{}))));
   r.get('/api/tenders/:id/readiness', gate, wrap(async (req,res)=>res.json(tenderReadiness(await service.report(uid(req),req.params.id)))));
   r.get('/api/tenders/:id/report.json', gate, wrap(async (req,res)=>res.json(await service.report(uid(req),req.params.id))));
   r.get('/api/tenders/:id/report.xlsx', gate, wrap(async (req,res)=>{
