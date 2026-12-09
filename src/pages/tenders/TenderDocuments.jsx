@@ -24,7 +24,7 @@ export default function TenderDocuments({request,id,lang,onTransferred}){
     const report={document:{name:result.name,sha256:result.sha256,format:result.format},mode:'manual_compliance_review',requirements:rows,warnings:result.warnings,ai:result.ai};
     const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='tender-specification-review.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
-  return <details className="tender-sources"><summary>{t('Техническое задание и таблица соответствия','Техникалық тапсырма және сәйкестік кестесі')}</summary><fieldset className="tender-workbench" disabled={busy}>
+  return <details className="tender-sources" open><summary>{t('Техническое задание и таблица соответствия','Техникалық тапсырма және сәйкестік кестесі')}</summary><fieldset className="tender-workbench" disabled={busy}>
     <p>{t('PDF с текстом, DOCX, XLSX или TXT, до 5 МБ. Извлечённый текст и требования сохраняются в вашем аккаунте. Оригинал файла не сохраняется. Проверку можно скачать в JSON.','Мәтіндік PDF, DOCX, XLSX немесе TXT, 5 МБ дейін. Сервер файлды өңдейді, түпнұсқа сақталмайды. Тексеруді JSON түрінде жүктеуге болады.')}</p>
     <label>{t('Загрузить ТЗ','ТТ жүктеу')}<input type="file" accept=".pdf,.docx,.xlsx,.txt" disabled={busy} onChange={e=>choose(e.target.files[0])} /></label>
     {available.length>0&&<div><p>ТЗ, уже загруженные в карточку:</p>{available.map(d=><button key={d.sha256} disabled={busy} onClick={()=>action('use-imported',{sha256:d.sha256},'ТЗ открыто и сохранено в вашем аккаунте.')}>{d.name}</button>)}</div>}

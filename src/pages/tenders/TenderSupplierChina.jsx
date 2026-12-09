@@ -23,7 +23,7 @@ export default function TenderSupplierChina({ request, tender, lang, onChanged, 
     try {
       const d = await request(`/${encodeURIComponent(tender.id)}/documents`);
       const rows = (d.document?.requirements || []).filter(r => r.type === 'parameter' || r.type === 'certificate' || r.type === 'warranty').slice(0, 12).map(r => r.text);
-      if (!rows.length) setError(t('В сохранённом ТЗ нет параметров. Загрузите ТЗ на шаге 2 или впишите параметры вручную.', 'Сақталған ТЗ-да параметр жоқ. 2-қадамда ТЗ жүктеңіз немесе қолмен жазыңыз.'));
+      if (!rows.length) setError(t('В сохранённом ТЗ нет параметров. Загрузите ТЗ во вкладке «Техзадание» или впишите параметры вручную.', 'Сақталған ТЗ-да параметр жоқ. 2-қадамда ТЗ жүктеңіз немесе қолмен жазыңыз.'));
       else setForm(f => ({ ...f, specs: rows.join('\n') }));
     } catch (e) { setError(e.response?.data?.error || e.message); } finally { setBusy(false); }
   };
