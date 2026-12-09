@@ -37,7 +37,7 @@ export function createTendersRouter({ whatsapp=null, onec=createOneCOData(), sch
   const wrap = fn => async (req, res) => {
     try { await fn(req, res); }
     catch (e) {
-      const status = e.status || (e.code === 'NOT_CONNECTED' ? 409 : e.code === 'BAD_FORMAT' ? 400 : 500);
+      const status = e.status || ({ NOT_CONNECTED: 409, BAD_FORMAT: 400, AUTH: 502, UPSTREAM: 502, UNAVAILABLE: 503 })[e.code] || 500;
       if (status >= 500) console.error('❌ Tenders:', e.message);
       res.status(status).json({ error: e.status || e.code ? e.message : 'Внутренняя ошибка раздела тендеров', code: e.code });
     }
@@ -75,6 +75,8 @@ export function createTendersRouter({ whatsapp=null, onec=createOneCOData(), sch
     if (req.params.source === 'portal-file') return res.status(400).json({ error: 'Для этого источника используйте POST /api/tenders/import' });
     res.json(await service.sync(req.params.source));
   }));
+  // Проверка подключения к официальному API: один маленький запрос с этого сервера, токен не возвращается.
+  r.post('/api/tenders/sources/:source/check', gate, wrap(async (req, res) => res.json(await service.checkSource(req.params.source))));
   r.post('/api/tenders/import', gate, big, wrap(async (req, res) => res.json(await service.sync('portal-file', req.body))));
   r.get('/api/tenders', gate, wrap(async (req, res) => res.json(await service.list(uid(req), req.query))));
   // Aliases required by the React UI in main. Keep before /:id.
