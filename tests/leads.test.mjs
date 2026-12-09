@@ -45,13 +45,15 @@ test('server.js: /api/leads → Telegram, ловушка для ботов, /api
     assert.equal(bad.status, 400); assert.ok((await bad.json()).fields.phone);
     const bot = await post({ type: 'install', name: 'Bot', phone: '87011234567', service: 'cctv', website: 'http://spam' });
     assert.equal(bot.status, 200); assert.equal(sent.length, 1, 'ловушка: в Telegram ничего не ушло');
+    for (let i = 0; i < 20; i++) await fetch(base + '/api/company'); // покупатель листает сайт — заявки это не блокирует
     const company = await (await fetch(base + '/api/company')).json();
     assert.ok(company.name && /^\d{12}$/.test(company.bin)); assert.equal(company.iban, undefined);
     const sm = await fetch(base + '/sitemap.xml');
     assert.equal(sm.status, 200); assert.match(sm.headers.get('content-type'), /xml/);
     const xml = await sm.text();
     assert.match(xml, /<loc>https:\/\/example\.kz\/services<\/loc>/); assert.match(xml, /<loc>https:\/\/example\.kz\/<\/loc>/);
-    for (let i = 0; i < 4; i++) await post({ type: 'callback', name: 'Ерлан', phone: '87011234567' });
+    for (let i = 0; i < 2; i++) assert.equal((await post({ type: 'callback', name: 'Ерлан', phone: '87011234567' })).status, 200);
+    for (let i = 0; i < 0; i++) await post({ type: 'callback', name: 'Ерлан', phone: '87011234567' });
     assert.equal((await post({ type: 'callback', name: 'Ерлан', phone: '87011234567' })).status, 429, 'не больше 5 заявок за 10 минут');
   } finally { srv.kill(); await new Promise(r => tg.close(r)); }
 });

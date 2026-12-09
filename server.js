@@ -774,7 +774,18 @@ async function sendTelegramStrict(text) {
   if (!TG_TOKEN || !TG_CHAT_ID) throw Object.assign(new Error('Заявки временно не принимаются. Позвоните нам, пожалуйста.'), { status: 503 });
   await axios.post(`${process.env.TELEGRAM_API_BASE || 'https://api.telegram.org'}/bot${TG_TOKEN}/sendMessage`, { chat_id: TG_CHAT_ID, text, parse_mode: 'HTML' }, { timeout: 15000 });
 }
-app.post('/api/leads', rateLimit({ windowMs: 10 * 60000, max: 5, message: 'Слишком много заявок. Позвоните нам или попробуйте позже.' }), async (req, res) => {
+// Отдельный счётчик заявок: общий rateLimit считает все запросы с IP вместе, и покупатель,
+// полистав каталог, не смог бы отправить заявку. Здесь считаются только заявки: 5 за 10 минут.
+const leadHits = new Map();
+const leadLimit = (req, res, next) => {
+  const now = Date.now(), ip = req.ip || 'unknown';
+  const hits = (leadHits.get(ip) || []).filter(t => t > now - 10 * 60000);
+  if (hits.length >= 5) return res.status(429).json({ error: 'Слишком много заявок. Позвоните нам или попробуйте позже.' });
+  hits.push(now); leadHits.set(ip, hits);
+  if (leadHits.size > 5000) for (const [k, v] of leadHits) if (!v.some(t => t > now - 10 * 60000)) leadHits.delete(k);
+  next();
+};
+app.post('/api/leads', leadLimit, async (req, res) => {
   try {
     if (String(req.body?.website || '').trim()) return res.json({ ok: true });
     const lead = validateLead(req.body || {});
@@ -782,7 +793,9 @@ app.post('/api/leads', rateLimit({ windowMs: 10 * 60000, max: 5, message: 'Сл�
     if (lead.items.length && supabaseAdmin) {
       try {
         const arts = lead.items.map(i => String(privacy.decodeArticle(i.article)));
-        const { data } = await supabaseAdmin.from('products').select('article,name,price,price1,price_usd,unit').in('article', arts);
+        // цены — для удобства менеджера; если база отвечает дольше 4 секунд, заявка уходит без них
+        const lookup = supabaseAdmin.from('products').select('article,name,price,price1,price_usd,unit').in('article', arts);
+        const { data } = await Promise.race([lookup, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 4000))]);
         const byArt = new Map((data || []).map(p => [String(p.article), p]));
         priced = lead.items.map((i, k) => { const p = byArt.get(arts[k]); const d = p ? dealerPrice(p) : 0; return { name: p?.name || i.name || i.article, quantity: i.quantity, unit: p?.unit || 'шт.', price: p && d > 1 ? applyMarkup(d) : null }; });
       } catch { priced = null; }
