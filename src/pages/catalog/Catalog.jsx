@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { BACKEND_URL } from '../../api/client';
 import './Catalog.css';
 
+import useSeo from '../../seo/useSeo';
 // ─── Иконки категорий по ключевым словам ──────────────────────
 const CATEGORY_ICONS = {
   'мобильн': '📱', 'телефон': '📱', 'смартфон': '📱', 'iphone': '📱',
@@ -48,6 +49,7 @@ function buildTree(categories) {
 }
 
 export default function Catalog() {
+  useSeo({ title: 'Каталог: компьютеры, сети, видеонаблюдение, ИБП', description: 'Каталог Stockera: компьютеры и ноутбуки, сетевое оборудование, видеонаблюдение, ИБП и электрика. Цены и наличие на складе в Алматы.', path: '/catalog' });
   const navigate = useNavigate();
   const [tree, setTree] = useState([]);
   const [loading, setLoading] = useState(true);

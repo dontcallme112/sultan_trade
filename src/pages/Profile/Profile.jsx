@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../api/supabaseClient';
 import './Profile.css';
 
+import useSeo from '../../seo/useSeo';
 const TABS = [
   { id: 'orders',    label: 'Заказы',    icon: '📦' },
   { id: 'favorites', label: 'Избранное', icon: '❤️' },
@@ -21,6 +22,7 @@ const STATUS_LABELS = {
 };
 
 export default function Profile() {
+  useSeo({ title: 'Профиль', noindex: true });
   const { user, profile, loading, isAuthenticated, updateProfile, signOut } = useAuth();
   const [tab, setTab]           = useState('orders');
   const [orders, setOrders]     = useState([]);

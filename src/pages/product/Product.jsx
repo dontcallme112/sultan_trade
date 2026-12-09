@@ -4,7 +4,11 @@ import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../api/supabaseClient';
 import { BACKEND_URL } from '../../api/client';
-import { formatPriceWithMarkup } from '../../utils/priceUtils.js';
+import { formatPriceWithMarkup, getPriceWithMarkup } from '../../utils/priceUtils.js';
+import useSeo from '../../seo/useSeo';
+import { whatsappUrl } from '../../config/contacts';
+import { track } from '../../analytics/track';
+import { productJsonLd } from '../../seo/schema';
 import './Product.css';
 
 function parseSpecs(fullName, name) {
@@ -151,6 +155,15 @@ export default function Product() {
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
   }, [lightbox]);
+
+  const seoPrice = product ? getPriceWithMarkup(getProductPrice()) : null;   // та же цена, что показана на странице
+  useSeo(product ? {
+    title: product.name || product.full_name,
+    description: `${product.brand ? product.brand + ' · ' : ''}${product.name || ''}. Цена ${seoPrice > 1 ? Math.round(seoPrice).toLocaleString('ru-RU') + ' ₸' : 'по запросу'}, наличие на складе в Алматы. Счёт на оплату для компаний.`,
+    path: `/product/${encodeURIComponent(product.article)}`,
+    image: product.images?.[0] || product.image || null,
+    jsonLd: productJsonLd(product, seoPrice),
+  } : { title: 'Товар', noindex: !!error });
 
   if (loading) return (
     <div className="product-page"><div className="container">
@@ -322,6 +335,11 @@ export default function Product() {
                 Купить сейчас
               </button>
             </div>
+            {whatsappUrl() && (
+              <a className="product-whatsapp" href={whatsappUrl(`Здравствуйте! Вопрос по товару: ${product.name} (${window.location.href})`)} target="_blank" rel="noreferrer" onClick={() => track('whatsapp_click', { from: 'product' })}>
+                Спросить о товаре в WhatsApp
+              </a>
+            )}
 
             <div className="product-features">
               <div className="feature">

@@ -73,6 +73,10 @@ const Header = () => {
                 <span>Товары</span>
                 <div className="nav-link-glow"></div>
               </Link>
+              <Link to="/services" className="nav-link" onClick={handleLinkClick}>
+                <span>Монтаж</span>
+                <div className="nav-link-glow"></div>
+              </Link>
             </nav>
 
             {/* Search Bar - Desktop */}

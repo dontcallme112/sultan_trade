@@ -7,7 +7,9 @@ import { openAuthModal } from '../../utils/authModal';
 import Price from '../../components/common/Price/price.jsx';
 import './Cart.css';
 
+import useSeo from '../../seo/useSeo';
 const Cart = () => {
+  useSeo({ title: 'Корзина', noindex: true });
   const { cartItems, removeFromCart, updateQuantity, getCartTotal, clearCart } = useCart();
   const { user } = useAuth();
 

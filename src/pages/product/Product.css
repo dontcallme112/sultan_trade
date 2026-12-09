@@ -708,4 +708,4 @@
   color: var(--text-primary);
   text-align: right;
   word-break: break-word;
-}
+}.product-whatsapp{display:inline-block;margin-top:12px;font-weight:500;color:var(--gold)}

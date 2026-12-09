@@ -4,6 +4,7 @@ import { BACKEND_URL } from '../../api/client';
 import ProductCard from '../../components/features/ProductCard/ProductCard';
 import './Home.css';
 
+import useSeo from '../../seo/useSeo';
 const CATEGORY_GROUPS = [
   { id: 'phones',      keywords: ['мобильн', 'телефон', 'смартфон', 'планшет', 'iphone', 'ipad', 'защитн', 'стёкла', 'плёнк', 'чехол для планшет', 'портативн зарядн'] },
   { id: 'computers',   keywords: ['ноутбук', 'laptop', 'системн блок', 'моноблок', 'мини пк', 'компьютер', 'комплектующ', 'процессор', 'cpu', 'материнск', 'mb', 'видеокарт', 'vga', 'оперативн памят', 'ddr3', 'ddr4', 'ddr5', 'озу', 'жёстк диск', 'hdd', 'твердотельн', 'ssd', 'портативн диск', 'корпус', 'блок питани', 'охлаждени', 'вентилятор', 'термопаст', 'программн обеспечени', 'охлаждающ подставк', 'сумк'] },
@@ -39,6 +40,7 @@ function getGroupId(categoryName) {
 }
 
 export default function Home() {
+  useSeo({ title: 'Электроника и оборудование со склада в Алматы', path: '/' });
   const [categories, setCategories]         = useState([]);
   const [popularProducts, setPopularProducts] = useState([]);
   const [newProducts, setNewProducts]       = useState([]);
@@ -168,13 +170,13 @@ export default function Home() {
           <div className="hero-content">
             <div className="hero-badge">
               <span className="badge-dot"></span>
-              Официальный дилер
+              Склад в Алматы
             </div>
 
             <h1 className="hero-title">
-              <span className="title-line">Премиум</span>
-              <span className="title-line gradient-text">электроника</span>
-              <span className="title-line">от официального дилера</span>
+              <span className="title-line">Электроника</span>
+              <span className="title-line gradient-text">и оборудование</span>
+              <span className="title-line">для бизнеса и дома</span>
             </h1>
 
             <div className="hero-features">
@@ -182,13 +184,13 @@ export default function Home() {
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                 </svg>
-                <span>Гарантия качества</span>
+                <span>Гарантия производителя</span>
               </div>
               <div className="hero-feature">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
                 </svg>
-                <span>Оригинальная продукция</span>
+                <span>Счёт на оплату для компаний</span>
               </div>
               <div className="hero-feature">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -208,20 +210,23 @@ export default function Home() {
                   <polyline points="9 18 15 12 9 6"/>
                 </svg>
               </Link>
+              <Link to="/services" className="btn btn-secondary btn-hero">
+                <span>Монтаж под ключ</span>
+              </Link>
             </div>
 
             <div className="hero-stats">
               <div className="stat">
-                <div className="stat-value">12 000+</div>
-                <div className="stat-label">Товаров</div>
+                <div className="stat-value">Склад</div>
+                <div className="stat-label">в Алматы</div>
               </div>
               <div className="stat">
-                <div className="stat-value">50+</div>
-                <div className="stat-label">Брендов</div>
+                <div className="stat-value">Монтаж</div>
+                <div className="stat-label">под ключ</div>
               </div>
               <div className="stat">
-                <div className="stat-value">24/7</div>
-                <div className="stat-label">Поддержка</div>
+                <div className="stat-value">9–21</div>
+                <div className="stat-label">ежедневно</div>
               </div>
             </div>
           </div>
@@ -300,7 +305,7 @@ export default function Home() {
                 </svg>
               </div>
               <h3 className="feature-title">Гарантия качества</h3>
-              <p className="feature-text">Официальная гарантия от производителя на всю продукцию. Проверка при получении.</p>
+              <p className="feature-text">Гарантия производителя. Наличие и комплектность проверяем перед отгрузкой.</p>
             </div>
             <div className="feature-card">
               <div className="feature-icon">
@@ -311,8 +316,8 @@ export default function Home() {
                   <circle cx="18.5" cy="18.5" r="2.5"/>
                 </svg>
               </div>
-              <h3 className="feature-title">Быстрая доставка</h3>
-              <p className="feature-text">Доставка по Алматы в течение 1-2 дней. Бесплатно от 50 000 ₸.</p>
+              <h3 className="feature-title">Доставка</h3>
+              <p className="feature-text">По Алматы и области, в другие города — транспортной компанией. Срок и стоимость менеджер согласует при подтверждении заказа.</p>
             </div>
             <div className="feature-card">
               <div className="feature-icon">
@@ -321,8 +326,8 @@ export default function Home() {
                   <circle cx="12" cy="7" r="4"/>
                 </svg>
               </div>
-              <h3 className="feature-title">Поддержка 24/7</h3>
-              <p className="feature-text">Профессиональная консультация в любое время. Всегда на связи.</p>
+              <h3 className="feature-title">Монтаж под ключ</h3>
+              <p className="feature-text">Видеонаблюдение, пожарная сигнализация, СКУД и сети: оборудование со своего склада и монтаж одной компанией.</p>
             </div>
           </div>
         </div>
@@ -336,7 +341,7 @@ export default function Home() {
         <div className="container">
           <div className="cta-content">
             <h2 className="cta-title">Готовы начать покупки?</h2>
-            <p className="cta-subtitle">Более 12 000 товаров от официальных поставщиков с доставкой по Алматы</p>
+            <p className="cta-subtitle">Компьютеры, сети, видеонаблюдение и ИБП со склада в Алматы. Счёт на компанию и монтаж под ключ</p>
             <Link to="/catalog" className="btn btn-primary btn-lg">
               Перейти в каталог
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
