@@ -167,7 +167,7 @@ export function tenderPipeline({ report, readiness, legal, quotes = [] }) {
   ];
   const problems = steps.filter(s => s.state === 'problem');
   const done = steps.filter(s => s.state === 'done').length;
-  const verdict = problems.length ? { code: 'no', text: 'Пока не участвовать: ' + problems.map(s => s.title.toLowerCase()).join(', ') }
+  const verdict = problems.length ? { code: 'no', text: problems.map(s => `${s.title}: ${s.summary.charAt(0).toLowerCase()}${s.summary.slice(1)}`).join('; ') }
     : done === steps.length ? { code: 'go', text: 'Можно готовить заявку. Финальное решение за руководителем.' }
     : { code: 'wait', text: `Готово шагов: ${done} из ${steps.length}. Пройдите остальные.` };
   return { steps, verdict, notice: 'Вывод собран по правилам из сохранённых данных. Решение об участии принимает руководитель.' };
