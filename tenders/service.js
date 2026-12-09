@@ -60,6 +60,10 @@ export function createTenderService({ store, adapters, now = () => Date.now(), m
     }
   }
 
+  // Ссылка на объявление на портале: для лотов из API госзакупок строится по id объявления (TrdBuy).
+  const portalUrl = l => (l.source === 'goszakup-api' && /^\d+$/.test(String(l.extra?.trd_buy_id ?? '')))
+    ? `https://goszakup.gov.kz/ru/announce/index/${l.extra.trd_buy_id}` : null;
+
   const view = (l, ctx) => {
     const { favs, states, t } = ctx;
     const st = states.get(l.id);
@@ -68,7 +72,7 @@ export function createTenderService({ store, adapters, now = () => Date.now(), m
       id: l.id, source: l.source, is_demo: !!l.is_demo, number: l.number, title: l.title, description: l.description,
       customer_name: l.customer_name, customer_bin: l.customer_bin, region_name: l.region_name, region_code: l.region_code,
       currency: l.currency || null, method: l.method, status_raw: l.status_raw, total_price: l.total_price == null ? null : Number(l.total_price), quantity: l.quantity == null ? null : Number(l.quantity),
-      published_at: l.published_at, deadline_at: l.deadline_at, url: l.url, directions: l.directions || [],
+      published_at: l.published_at, deadline_at: l.deadline_at, url: l.url || portalUrl(l), directions: l.directions || [],
       extra: l.extra || {}, score: currentScore.score, score_confidence: currentScore.confidence, score_detail: currentScore,
       is_open: availability.state === 'open', availability, is_new: !!l.first_seen_at && t - new Date(l.first_seen_at).getTime() < 3 * 86400000,
       team_notes_enabled:teamNotesEnabled, favorite: favs.has(l.id), work_status: st?.status || 'new', note: st?.note ?? null,
@@ -89,6 +93,11 @@ export function createTenderService({ store, adapters, now = () => Date.now(), m
     const dirs = String(q.direction || '').split(',').filter(d => DIRECTION_IDS.includes(d));
     const minP = num(q.minPrice), maxP = num(q.maxPrice), minS = num(q.minScore);
     const before = q.deadlineBefore ? new Date(q.deadlineBefore).getTime() : null;
+    // minDays: скрыть лоты, до окончания подачи которых меньше N дней (и без срока подачи) — не успеем подготовиться.
+    const minDays = num(q.minDays);
+    if (minDays != null && (minDays < 0 || minDays > 60)) throw Object.assign(new Error('Некорректный минимум дней до подачи'), { status: 400 });
+    const earliest = minDays != null ? ctx.t + minDays * 86400000 : null;
+    let hiddenByDeadline = 0;
     rows = rows.filter(r => {
       if (text && !`${r.title} ${r.description || ''} ${r.customer_name || ''} ${r.number || ''}`.toLowerCase().includes(text)) return false;
       if (dirs.length && !r.directions.some(d => dirs.includes(d))) return false;
@@ -104,6 +113,7 @@ export function createTenderService({ store, adapters, now = () => Date.now(), m
       if (q.availability && r.availability.state !== q.availability) return false;
       if (q.onlyOpen === 'true' && !r.is_open) return false;
       if (q.onlyFav === 'true' && !r.favorite) return false;
+      if (earliest != null && !(r.deadline_at && Date.parse(r.deadline_at) > earliest)) { hiddenByDeadline++; return false; }
       return true;
     });
     const sorts = {
@@ -116,7 +126,7 @@ export function createTenderService({ store, adapters, now = () => Date.now(), m
     if (exportAll && rows.length > 200) throw Object.assign(new Error('В отчёте допускается до 200 закупок. Уточните фильтры.'), {status:422});
     const limit = Math.min(Math.max(parseInt(q.limit, 10) || 25, 1), 100);
     const page = Math.max(parseInt(q.page, 10) || 1, 1);
-    return { total: rows.length, page, limit, pages:Math.ceil(rows.length/limit), items: (exportAll ? rows : rows.slice((page - 1) * limit, page * limit)).map(uiLot),
+    return { total: rows.length, hiddenByDeadline, page, limit, pages:Math.ceil(rows.length/limit), items: (exportAll ? rows : rows.slice((page - 1) * limit, page * limit)).map(uiLot),
       regions:[...new Set(all.map(r=>r.region_name).filter(Boolean))], methods:[...new Set(all.map(r=>r.method).filter(Boolean))],
       summary:{total:all.length, open:all.filter(r=>r.availability.state==='open').length, closed:all.filter(r=>r.availability.state==='closed').length, unknown:all.filter(r=>r.availability.state==='unknown').length,new:all.filter(r=>r.is_new).length, favorites:all.filter(r=>r.favorite).length,
         high:all.filter(r=>r.is_open && r.score >= 80).length,

@@ -166,9 +166,12 @@ export function tenderPipeline({ report, readiness, legal, quotes = [] }) {
       summary: legal.verdict === 'no_document' ? 'Нужно ТЗ или проект договора' : legal.counts.open ? `Открытых рисков: ${legal.counts.open}` : 'Серьёзных рисков не найдено' },
   ];
   const problems = steps.filter(s => s.state === 'problem');
-  const done = steps.filter(s => s.state === 'done').length;
+  // Шаг «лот» — это сами данные закупки; в счётчике проверок его не считаем (в интерфейсе пять вкладок).
+  const checks = steps.filter(s => s.key !== 'lot');
+  const done = checks.filter(s => s.state === 'done').length;
+  const lotOk = steps.find(s => s.key === 'lot')?.state === 'done';
   const verdict = problems.length ? { code: 'no', text: problems.map(s => `${s.title}: ${s.summary.charAt(0).toLowerCase()}${s.summary.slice(1)}`).join('; ') }
-    : done === steps.length ? { code: 'go', text: 'Можно готовить заявку. Финальное решение за руководителем.' }
-    : { code: 'wait', text: `Готово шагов: ${done} из ${steps.length}. Пройдите остальные.` };
+    : done === checks.length && lotOk ? { code: 'go', text: 'Можно готовить заявку. Финальное решение за руководителем.' }
+    : { code: 'wait', text: `Проверено ${done} из ${checks.length}. Пройдите остальные шаги.` };
   return { steps, verdict, notice: 'Вывод собран по правилам из сохранённых данных. Решение об участии принимает руководитель.' };
 }
