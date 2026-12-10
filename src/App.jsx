@@ -2,7 +2,12 @@ import React, { lazy, Suspense } from 'react';
 import { TenderAccessProvider, TenderStaffOnly } from './context/TenderAccessContext.jsx';
 const Tenders = lazy(() => import('./pages/tenders/Tenders.jsx'));
 const staffTenders = <TenderStaffOnly><Suspense fallback={<p>Загрузка…</p>}><Tenders /></Suspense></TenderStaffOnly>;
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation, useNavigationType } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Analytics } from '@vercel/analytics/react';
+import { initYandexMetrika, ymPageView } from './analytics/track';
+import InfoPage from './pages/info/InfoPage.jsx';
+import Services from './pages/services/Services.jsx';
 import { CartProvider } from './context/CartContext.jsx';
 import Header from './components/layout/Header/Header.jsx';
 import Footer from './components/layout/Footer/Footer.jsx';
@@ -25,12 +30,23 @@ import './styles/globals.css';
 import './styles/variables.css';
 import './styles/animations.css';
 
+// Переходы внутри сайта: прокрутка наверх и просмотр страницы в Яндекс Метрике
+function RouteEffects() {
+  const { pathname } = useLocation();
+  const navType = useNavigationType();
+  useEffect(() => { initYandexMetrika(); }, []);
+  // «Назад» в браузере оставляет прокрутку как была; переход по ссылке открывает страницу сверху
+  useEffect(() => { if (navType !== 'POP' && !window.location.hash) window.scrollTo(0, 0); ymPageView(window.location.href); }, [pathname, navType]);
+  return null;
+}
+
 function App() {
   return (
     <CartProvider>
       <Router>
         <TenderAccessProvider>
         <div className="App">
+          <RouteEffects />
           <Header />
           <main style={{ paddingBottom: 'calc(60px + env(safe-area-inset-bottom))' }}>
             <Routes>
@@ -48,12 +64,15 @@ function App() {
               <Route path="/profile" element={<Profile />} />
               <Route path="/auth/callback" element={<AuthCallback />} />
               <Route path="/auth/telegram" element={<AuthCallback />} />
+              <Route path="/services" element={<Services />} />
+              {['delivery', 'payment', 'returns', 'faq', 'privacy', 'terms'].map(p => <Route key={p} path={'/' + p} element={<InfoPage page={p} />} />)}
               <Route path="*" element={<NotFound />} />
             </Routes>
           </main>
           <Footer />
           <TabBar />
           <ChatWidget />
+          <Analytics />
         </div>
       </TenderAccessProvider>
       </Router>

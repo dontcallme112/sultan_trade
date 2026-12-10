@@ -1,8 +1,19 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { BACKEND_URL } from '../../../api/client';
+import { PHONES, EMAIL, HOURS, whatsappUrl } from '../../../config/contacts';
+import { track } from '../../../analytics/track';
 import { Link } from 'react-router-dom';
 import './Footer.css';
 
 const Footer = () => {
+  // Продавец (название и БИН/ИИН) — из настроек сервера, те же, что в счёте на оплату
+  const [seller, setSeller] = useState(null);
+  useEffect(() => {
+    let live = true;
+    fetch(`${BACKEND_URL}/api/company`).then(r => (r.ok ? r.json() : null)).then(d => { if (live && d?.name) setSeller(d); }).catch(() => {});
+    return () => { live = false; };
+  }, []);
+  const wa = whatsappUrl('Здравствуйте! Вопрос по заказу');
   return (
     <footer className="footer">
       <div className="container">
@@ -19,27 +30,9 @@ const Footer = () => {
               <span className="footer-logo-text"><span>S</span>tockera</span>
             </Link>
             <p className="footer-description">
-              Официальный дилер электроники в Алматы. Более 12 000 товаров с гарантией и доставкой.
+              Электроника и оборудование со склада в Алматы. Счёт на оплату для компаний, монтаж под ключ.
             </p>
-            <div className="footer-social">
-              <a href="#" className="social-link" aria-label="Instagram">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
-                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" fill="#111"/>
-                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" stroke="#111" strokeWidth="2"/>
-                </svg>
-              </a>
-              <a href="#" className="social-link" aria-label="Facebook">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
-                </svg>
-              </a>
-              <a href="#" className="social-link" aria-label="Telegram">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M21.198 2.433a2.242 2.242 0 0 0-1.022.215l-16.5 7.5a2.25 2.25 0 0 0 .126 4.17l3.701 1.27 1.498 4.953a.75.75 0 0 0 1.3.258l2.017-2.5 3.93 2.934a2.25 2.25 0 0 0 3.496-1.467l2.5-15.75a2.25 2.25 0 0 0-2.046-2.583z"/>
-                </svg>
-              </a>
-            </div>
+            {seller && <p className="footer-seller">Продавец: {seller.name} · БИН/ИИН {seller.bin}</p>}
           </div>
 
           {/* Links */}
@@ -66,33 +59,22 @@ const Footer = () => {
             <div className="footer-column">
               <h4 className="footer-heading">Контакты</h4>
               <ul className="footer-list">
-                <li><a href="tel:+77082124717">+7 (708) 212-47-17</a></li>
-                <li><a href="tel:+77002788208">+7 (700) 278-82-08</a></li>
-                <li><a href="mailto:info@stockeratrade.com">info@stockeratrade.com</a></li>
+                {PHONES.map(p => <li key={p.href}><a href={p.href} onClick={() => track('call_click', { from: 'footer' })}>{p.label}</a></li>)}
+                {wa && <li><a href={wa} target="_blank" rel="noreferrer" onClick={() => track('whatsapp_click', { from: 'footer' })}>WhatsApp</a></li>}
+                <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
                 <li>Алматы, Казахстан</li>
-                <li>Ежедневно 9:00 — 21:00</li>
+                <li>{HOURS}</li>
               </ul>
             </div>
 
             <div className="footer-column">
-              <h4 className="footer-heading">Подписка</h4>
-              <p className="newsletter-description">
-                Получайте эксклюзивные предложения и новости
-              </p>
-              <div className="newsletter-form">
-                <input
-                  type="email"
-                  placeholder="Ваш email"
-                  className="newsletter-input"
-                  aria-label="Email для подписки"
-                />
-                <button className="newsletter-button" aria-label="Подписаться">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <line x1="5" y1="12" x2="19" y2="12"/>
-                    <polyline points="12 5 19 12 12 19"/>
-                  </svg>
-                </button>
-              </div>
+              <h4 className="footer-heading">Монтаж под ключ</h4>
+              <ul className="footer-list">
+                <li><Link to="/services">Видеонаблюдение</Link></li>
+                <li><Link to="/services">Пожарная сигнализация</Link></li>
+                <li><Link to="/services">СКУД и домофоны</Link></li>
+                <li><Link to="/services">Сети и серверные</Link></li>
+              </ul>
             </div>
           </div>
         </div>

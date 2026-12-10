@@ -533,3 +533,6 @@
   text-align: center;
   color: var(--text-muted);
 }
+/* Заказ без регистрации и поля для компании */
+.guest-order{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:start;margin:24px 0}.guest-option{background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px}.guest-option h2{font-family:var(--font-body);font-size:22px}.guest-login{display:flex;flex-direction:column;gap:12px}.form-company{margin:8px 0 4px}.form-company summary{cursor:pointer;color:var(--gold);font-weight:500;margin-bottom:8px}.lead-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+@media(max-width:860px){.guest-order{grid-template-columns:1fr}}

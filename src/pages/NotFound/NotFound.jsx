@@ -2,7 +2,9 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import './NotFound.css';
 
+import useSeo from '../../seo/useSeo';
 const NotFound = () => {
+  useSeo({ title: 'Страница не найдена', noindex: true });
   return (
     <div className="not-found-page">
       <div className="container">

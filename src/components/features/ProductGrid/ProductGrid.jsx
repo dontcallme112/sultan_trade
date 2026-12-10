@@ -5,6 +5,7 @@ import ProductCardSkeleton from '../ProductCard/ProductCardSkeleton';
 import { BACKEND_URL } from '../../../api/client';
 import './ProductGrid.css';
 
+import useSeo from '../../../seo/useSeo';
 const LIMIT = 20;
 const SKELETON_COUNT = 8;
 
@@ -36,6 +37,7 @@ const plural = (n, [one, few, many]) => {
 
 // onlyNew + title используются страницей «Новинки» (NewProducts.jsx)
 export default function ProductGrid({ onlyNew = false, title = '' }) {
+  useSeo(onlyNew ? {} : { title: 'Все товары', path: '/products' });
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
 

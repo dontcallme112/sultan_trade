@@ -251,3 +251,9 @@
 /* Keep the newsletter inside its grid column on narrow screens. */
 .footer-column { min-width: 0; }
 .newsletter-input { min-width: 0; }
+
+/* Продавец под описанием; на узких экранах ничего не вылезает за край */
+.footer-seller { margin-top: 12px; font-size: 13px; color: var(--text-muted); }
+.footer-links > *, .footer-top > * { min-width: 0; }
+.footer-list a, .footer-list li { overflow-wrap: anywhere; }
+@media (max-width: 480px) { .footer-bottom { flex-wrap: wrap; gap: 8px; } .footer-legal { flex-wrap: wrap; } }

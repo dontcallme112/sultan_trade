@@ -1,4 +1,11 @@
 User-agent: *
 Allow: /
+Disallow: /cart
+Disallow: /checkout
+Disallow: /profile
+Disallow: /invoice/
+Disallow: /order-confirmation/
+Disallow: /auth/
+Disallow: /tenders
 
-Sitemap: https://antrade.vercel.app/sitemap.xml
+Sitemap: https://stockeratrade.com/sitemap.xml

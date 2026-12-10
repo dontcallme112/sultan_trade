@@ -10,15 +10,20 @@ import { openAuthModal } from '../../utils/authModal';
 import PaymentStep from './PaymentStep';
 import './Checkout.css';
 
+import useSeo from '../../seo/useSeo';
+import { track } from '../../analytics/track';
+import GuestOrder from './GuestOrder';
 export default function Checkout() {
+  useSeo({ title: 'Оформление заказа', noindex: true });
   const navigate = useNavigate();
   const { cartItems: cart, getCartTotal, clearCart, updateQuantity, removeFromCart } = useCart();
   const { user, loading: authLoading } = useAuth();
 
-  const [formData, setFormData] = useState({ name: '', phone: '', email: '', address: '', comment: '' });
+  const [formData, setFormData] = useState({ name: '', phone: '', email: '', address: '', comment: '', company: '', bin: '' });
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [guestDone, setGuestDone] = useState(false);   // заявка без регистрации отправлена
   const [paying, setPaying] = useState(null);   // созданный заказ -> экран оплаты Kaspi
   const formRef = useRef(null);
 
@@ -43,7 +48,7 @@ export default function Checkout() {
   };
 
   const focusFirstError = (errs) => {
-    const first = ['name', 'phone', 'address'].find(k => errs[k]);
+    const first = ['name', 'phone', 'bin', 'address'].find(k => errs[k]);
     if (first) formRef.current?.querySelector(`[name="${first}"]`)?.focus();
   };
 
@@ -52,6 +57,8 @@ export default function Checkout() {
     if (loading) return;
 
     const errs = validateCustomer(formData);
+    const bin = formData.bin.replace(/\D/g, '');
+    if (formData.bin.trim() && bin.length !== 12) errs.bin = 'БИН/ИИН — 12 цифр';
     setErrors(errs);
     setSubmitError('');
     if (Object.keys(errs).length) { focusFirstError(errs); return; }
@@ -66,9 +73,11 @@ export default function Checkout() {
       image_url: item.image || null,
     }));
     const comment = [
+      formData.company.trim() && `Компания: ${formData.company.trim()}`,
+      formData.bin.trim() && `БИН/ИИН: ${formData.bin.trim()}`,
       formData.comment.trim() && `Комментарий: ${formData.comment.trim()}`,
       formData.email && `Email: ${formData.email}`,
-      'Оплата: Kaspi',
+      'Оплата: по счёту',
       `Ref: ${orderId}`,
     ].filter(Boolean).join(' | ');
 
@@ -123,6 +132,7 @@ export default function Checkout() {
       } catch (err) { console.error('localStorage error:', err); }
 
       // Заказ сохранён: очищаем корзину и переходим к оплате Kaspi (если оплата недоступна, экран предложит продолжить без неё)
+      track('order_created', { total: confirmedTotal });
       clearCart();
       if (data.order?.id) setPaying({ id: data.order.id, orderId, total: confirmedTotal, phone: formData.phone });
       else navigate(`/order-confirmation/${orderId}`);
@@ -140,6 +150,20 @@ export default function Checkout() {
     return <PaymentStep orderId={paying.id} total={paying.total} phone={paying.phone} onPaid={done} onLater={done} />;
   }
 
+  // ── Заявка без регистрации отправлена (корзина уже очищена) ──
+  if (guestDone) {
+    return (
+      <div className="checkout-page"><div className="container">
+        <div className="auth-gate" role="status">
+          <div className="auth-gate-icon">✅</div>
+          <h2>Заявка на заказ отправлена</h2>
+          <p>Менеджер перезвонит, подтвердит наличие и цену и пришлёт счёт на оплату.</p>
+          <button className="btn btn-primary" onClick={() => navigate('/catalog')}>Вернуться в каталог</button>
+        </div>
+      </div></div>
+    );
+  }
+
   // ── Корзина пуста ──
   if (!cart || cart.length === 0) {
     return (
@@ -154,17 +178,11 @@ export default function Checkout() {
     );
   }
 
-  // ── Без аккаунта заказ оформить нельзя ──
+  // ── Без аккаунта: войти или оставить заявку без регистрации (менеджер перезвонит) ──
   if (!user && !authLoading) {
     return (
       <div className="checkout-page"><div className="container">
-        <div className="auth-gate">
-          <div className="auth-gate-icon">🔒</div>
-          <h2>Войдите, чтобы оформить заказ</h2>
-          <p>Заказы принимаются только от зарегистрированных покупателей: так мы сможем связаться с вами по заказу. Ваша корзина сохранена.</p>
-          <button type="button" className="btn btn-primary btn-lg" onClick={openAuthModal}>Войти или зарегистрироваться</button>
-          <Link to="/cart" className="auth-gate-back">← Вернуться в корзину</Link>
-        </div>
+        <GuestOrder cart={cart} total={totalPrice} onLogin={openAuthModal} onDone={() => { track('order_created', { guest: true }); setGuestDone(true); clearCart(); }} />
       </div></div>
     );
   }
@@ -202,6 +220,19 @@ export default function Checkout() {
                   <input id="co-email" type="email" name="email" value={formData.email} onChange={handleChange}
                     placeholder="example@mail.com" autoComplete="email" />
                 </div>
+                <details className="form-company" open={!!(formData.company || formData.bin)}>
+                  <summary>Покупаю на компанию или ИП</summary>
+                  <div className="form-group">
+                    <label htmlFor="co-company">Название компании</label>
+                    <input id="co-company" type="text" name="company" value={formData.company} onChange={handleChange} maxLength={150} placeholder="ТОО «…»" autoComplete="organization" />
+                  </div>
+                  <div className={fieldClass('bin')}>
+                    <label htmlFor="co-bin">БИН/ИИН</label>
+                    <input id="co-bin" type="text" name="bin" value={formData.bin} onChange={handleChange} inputMode="numeric" maxLength={12} placeholder="12 цифр" aria-invalid={!!errors.bin} />
+                    {errors.bin && <p className="field-error" role="alert">{errors.bin}</p>}
+                  </div>
+                  <p className="form-hint">Счёт будет выставлен на компанию, менеджер подготовит закрывающие документы.</p>
+                </details>
               </div>
 
               <div className="form-section">
@@ -227,8 +258,8 @@ export default function Checkout() {
                     </svg>
                   </div>
                   <div>
-                    <p className="kaspi-info-title">Kaspi Pay</p>
-                    <p className="kaspi-info-desc">После оформления заказа мы свяжемся с вами по указанному телефону для оплаты через Kaspi QR</p>
+                    <p className="kaspi-info-title">Счёт на оплату</p>
+                    <p className="kaspi-info-desc">После оформления сайт сформирует счёт с реквизитами и номером заказа. Оплатить можно переводом из приложения любого банка, компании — безналичным расчётом.</p>
                   </div>
                 </div>
               </div>
